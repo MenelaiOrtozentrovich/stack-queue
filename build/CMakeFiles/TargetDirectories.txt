@@ -1,0 +1,2 @@
+C:/Users/Иван/source/repos/3 semester/stack-queue/build/CMakeFiles/ALL_BUILD.dir
+C:/Users/Иван/source/repos/3 semester/stack-queue/build/CMakeFiles/ZERO_CHECK.dir
