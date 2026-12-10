@@ -1,4 +1,4 @@
-#include <gtests/gtest.h>
+#include "gtest.h"
 
 int main(int argc, char **argv)
 {
