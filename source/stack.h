@@ -5,10 +5,11 @@ template <typename T> class Stack {
     std::vector<T>data;
 public:
     Stack() : top(-1) {}
-    inline size_t Size() const { return top + 1; }
-    inline bool IsEmpty() const {return top == -1; }
-    const T& Pop() {
-        data.erase(data.end() - 1);
+    inline size_t Size() const noexcept { return static_cast<size_t>(top + 1); }
+    inline bool IsEmpty() const noexcept {return top == -1; }
+    void Pop() {
+        if (top == -1)
+            throw std::out_of_range("Stack::Pop(): empty stack");
         data.pop_back();
         --top;
     }
@@ -16,5 +17,9 @@ public:
         data.push_back(item);
         ++top;
     }
-    inline const T& Top() const { return data.back(); }
+    const T& Top() const { 
+        if (top == -1)
+            throw std::out_of_range("Stack::Top(): empty stack");
+            return data.back();
+    }
 };
