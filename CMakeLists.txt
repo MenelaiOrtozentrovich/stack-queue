@@ -32,6 +32,10 @@ if(BUILD_TESTS)
         tests/test_stack.cpp
         tests/test_queue.cpp
     )
+    target_include_directories(tests PRIVATE
+        ${PROJECT_SOURCE_DIR}/gtests/googletest/googletest/include
+    )
+
     target_link_libraries(tests PRIVATE
         stack-queue
         GTest::gtest
