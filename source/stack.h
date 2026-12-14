@@ -22,4 +22,9 @@ public:
             throw std::out_of_range("Stack::Top(): empty stack");
             return data.back();
     }
+    T& Top() { 
+        if (top == -1)
+            throw std::out_of_range("Stack::Top(): empty stack");
+            return data.back();
+    }
 };

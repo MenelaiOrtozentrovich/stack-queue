@@ -109,3 +109,21 @@ TEST(Stack, stress_push_pop) {
         }
             );
 }
+
+TEST(Stack, can_edit_with_top){
+    Stack<int> s;
+    s.Push(8);
+    s.Top() = 5;
+    EXPECT_EQ(s.Top(), 5);
+
+}
+
+TEST(Stack, can_use_const){
+    Stack<int> s;
+    for (int i = 0; i < 10; i++){
+        s.Push(i);
+
+    }
+    const Stack<int> sc = s;
+    EXPECT_EQ(9, sc.Top());
+}
