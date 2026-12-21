@@ -1,10 +1,14 @@
 #pragma once
+#include <cstddef>
+#include <stdexcept>
+#include <utility>
 #include "strategies.h"
-// Контейнер по типу deque
-template <typename T, class Strategy = Fixed_size_strategy<T>> class TContQ {
+
+template <typename T, class Strategy = Fixed_size_strategy<T>>
+class TContQ {
     size_t block_size;
     size_t sz = 0;
-    size_t front_idx = 0; //индекс первого элемента в front_block
+    size_t front_idx = 0;
     size_t back_free = 0;
 
     struct Node {
@@ -14,7 +18,8 @@ template <typename T, class Strategy = Fixed_size_strategy<T>> class TContQ {
         size_t capacity = 0;
 
         Node() = default;
-        explicit Node(size_t cap) : capacity(cap), data(new T[cap]) {}
+        explicit Node(size_t cap) : data(new T[cap]), capacity(cap) {}
+        ~Node() { delete[] data; }
     };
 
     Node* front_block = nullptr;
@@ -32,30 +37,33 @@ template <typename T, class Strategy = Fixed_size_strategy<T>> class TContQ {
         front_idx = 0;
         back_free = 0;
     }
+
 public:
-    explicit TContQ(size_t block_size = Strategy::define_block_size()) : block_size(block_size) {
+    explicit TContQ(size_t b_size = Strategy::define_block_size())
+        : block_size(b_size > 0 ? b_size : 1) {
         Node* n = new Node(block_size);
         front_block = back_block = n;
-        front_ind = 0;
+        front_idx = 0;
         back_free = block_size;
     }
 
     TContQ(const TContQ&) = delete;
     TContQ& operator=(const TContQ&) = delete;
 
-    TContQ(TContQ&& other) noexcept :
-        block_size(other.block_size),
-        sz(other.sz),
-        front_idx(other.front_idx),
-        back_free(other.back_free),
-        front_block(other.front_block),
-        back_block(other.back_block) {
+    TContQ(TContQ&& other) noexcept
+        : block_size(other.block_size),
+          sz(other.sz),
+          front_idx(other.front_idx),
+          back_free(other.back_free),
+          front_block(other.front_block),
+          back_block(other.back_block) {
         other.front_block = nullptr;
         other.back_block = nullptr;
         other.sz = 0;
         other.front_idx = 0;
         other.back_free = 0;
     }
+
     TContQ& operator=(TContQ&& other) noexcept {
         if (this != &other) {
             clear_nodes();
@@ -74,11 +82,14 @@ public:
         }
         return *this;
     }
+
     ~TContQ() {
         clear_nodes();
     }
+
     size_t size() const noexcept { return sz; }
     bool empty() const noexcept { return sz == 0; }
+
     void push_back(const T& value) {
         if (back_free == 0) {
             Node* n = new Node(block_size);
@@ -92,6 +103,21 @@ public:
         --back_free;
         ++sz;
     }
+
+    void push_back(T&& value) {
+        if (back_free == 0) {
+            Node* n = new Node(block_size);
+            n->prev = back_block;
+            back_block->next = n;
+            back_block = n;
+            back_free = block_size;
+        }
+        size_t insert_idx = block_size - back_free;
+        back_block->data[insert_idx] = std::move(value);
+        --back_free;
+        ++sz;
+    }
+
     void pop_front() {
         if (sz == 0) {
             throw std::out_of_range("TContQ::pop_front(): container is empty");
@@ -102,8 +128,7 @@ public:
         if (sz == 0) {
             front_idx = 0;
             back_free = block_size;
-        }
-        else if (front_idx == block_size) {
+        } else if (front_idx == block_size) {
             Node* old_front = front_block;
             front_block = front_block->next;
             front_block->prev = nullptr;
@@ -169,12 +194,13 @@ public:
             return !(*this == other);
         }
     };
+
     Iterator begin() {
         if (sz == 0) return end();
         return Iterator(front_block, front_idx, block_size);
     }
 
-        Iterator end() {
+    Iterator end() {
         if (sz == 0) return Iterator(nullptr, 0, block_size);
         size_t end_idx = block_size - back_free;
         if (end_idx == block_size) {
@@ -182,5 +208,4 @@ public:
         }
         return Iterator(back_block, end_idx, block_size);
     }
-
 };
