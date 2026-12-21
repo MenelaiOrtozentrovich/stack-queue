@@ -24,6 +24,6 @@ std::vector<int> BFS(Graph& gr, int s) {
 }
 
 
-int main(){
+int main() {
 
 }
