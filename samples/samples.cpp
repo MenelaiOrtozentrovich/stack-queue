@@ -16,7 +16,7 @@ std::vector<int> BFS(Graph& gr, int s) {
         q.Pop();
         label[c] = true;
         for (int n : gr.neighbors(c)) {
-            if(!label[n]){
+            if (!label[n]) {
                 q.Push(n);
                 path[n]=path[c] + 1;
             }
@@ -50,7 +50,7 @@ void bfs_test() {
     "Distant from (0, 0) to (49, 49): " << dist[id(rows - 1, cols - 1)] << "\n";
 }
 
-std::vector<int> BFS(Graph& gr, int k) {
+std::vector<int> DFS(Graph& gr, int k) {
     Stack<int> s;
     s.Push(k);
     std::vector<bool> label(gr.size());
@@ -76,6 +76,7 @@ void dfs_test() {
 
 int main() {
 // Тест на большом графе-решётке 50 x 50 = 2500 вершин
-
+    test_bfs();
+    test_dfs();
     return 0;
 }
