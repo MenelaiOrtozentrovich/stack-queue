@@ -1,5 +1,6 @@
-template <typename T> class Fixed_size_strategy {
+#pragma once
 
+template <typename T> class Fixed_size_strategy {
 public:
     static size_t define_block_size() {
         // похожая стратегия в GCC
