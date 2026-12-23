@@ -3,3 +3,5 @@ build/
 *.obj
 .vs/
 out/
+*.pdb
+.vscose/

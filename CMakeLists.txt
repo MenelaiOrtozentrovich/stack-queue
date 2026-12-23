@@ -32,6 +32,8 @@ if(BUILD_TESTS)
         tests/test_stack.cpp
         tests/test_queue.cpp
         tests/test_container.cpp
+        tests/test_list.cpp
+        tests/test_forward_list.cpp
     )
     target_include_directories(tests PRIVATE
         ${PROJECT_SOURCE_DIR}/gtests/googletest/googletest/include

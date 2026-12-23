@@ -1,65 +1,158 @@
-template<class T> class forward_list {
+#include <cstddef>
+#include <iterator>
+#include <utility>
+#include <forward_list>
+template<class T>
+class forward_list {
     struct Node {
         T data = T{};
-        Node* Next = nullptr;
-        ~Node() { delete[] data; }
+        Node* next = nullptr;
     };
-    Node* first = nullptr;
+
+    Node* head = nullptr;
+
+    void init_head() {
+        head = new Node{};
+    }
+
+    size_t s = 0;
+
 public:
-    List(int n, T value = T()) {
-        if (n == 0) return;
-        Node* cur = new Node{value, nullptr};
-        first = cur;
-        for (int i = 1; i < n; i++){
-            Node* tmp = new Node{value, nullptr};
-            cur -> next = tmp;
-            cur = cur -> next;
+    class iterator {
+        Node* current = nullptr;
+        friend class forward_list<T>;
+
+    public:
+    //совместимость с std-контейнерами
+        using iterator_category = std::forward_iterator_tag;
+        using value_type = T;
+        using difference_type = std::ptrdiff_t;
+        using pointer = T*;
+        using reference = T&;
+        explicit iterator(Node* node = nullptr) : current(node) {}
+
+        reference operator*() const { return current->data; }
+        pointer operator->() const { return &(current->data); }
+
+        // Префиксный инкремент (++it)
+        iterator& operator++() {
+            if (current) {
+                current = current->next;
+            }
+            return *this;
         }
+
+        // Постфиксный инкремент (it++)
+        iterator operator++(int) {
+            iterator tmp = *this;
+            ++(*this);
+            return tmp;
+        }
+
+        bool operator==(const iterator& other) const {
+            return current == other.current;
+        }
+
+        bool operator!=(const iterator& other) const {
+            return current != other.current;
+        }
+    };
+
+    forward_list() {
+        init_head();
     }
-    ~List() {
-        Node* cur = first;
-        while (cur) {
-            Node* next = cur -> next;
-            delete cur;
-            cur = next;
-        }
-        for (Node* cur = first; cur; cur = cur -> next) {
-            cur = next;
-        }
-    }
-    List(const List& other) {
-        Node* cur = other.first;
-        Node* tmp = new Node{cur->data};
-        first = tmp;
-        cur = cur->data;
-        while (cur) {
-            Node* tmp2 = new Node{cur->data};
-            tmp->next = tmp2;
-            tmp = tmp2;
+
+    explicit forward_list(size_t n, const T& value = T()) {
+        init_head();
+        s = n;
+        Node* cur = head;
+        for (size_t i = 0; i < n; ++i) {
+            cur->next = new Node{value, nullptr};
             cur = cur->next;
         }
     }
-    // List copy(*this)
-    // *this = std::move(copy)
-    clear(){
 
+    forward_list(const forward_list& other) {
+        init_head();
+        Node* cur_other = other.head->next;
+        Node* cur_this = head;
+        while (cur_other) {
+            cur_this->next = new Node{cur_other->data, nullptr};
+            cur_this = cur_this->next;
+            cur_other = cur_other->next;
+        }
     }
-    Node* insert(Node* prev, const T& value){
-        Node* save = prev -> next;
-        prev -> next = new Node{value};
-        prev->next->next = save;
-        return prev->next;
+
+    forward_list& operator=(forward_list other) {
+        std::swap(head, other.head);
+        return *this;
     }
-    // Node* insert_front
-    Node* errase(Node* prev) {
-        Node* save = prev.next;
-        prev -> next = save->next;
-        delete save;
-        return prev->next;
+
+    ~forward_list() {
+        clear();
+        delete head;
     }
-    // Node* erase_front
-    
-    class Iterator{
-        I
-    };
+
+    iterator before_begin() noexcept {
+        return iterator(head);
+    }
+
+    iterator begin() noexcept {
+        return iterator(head->next); // первый не head эл-т
+    }
+
+    iterator end() noexcept {
+        return iterator(nullptr);
+    }
+
+    bool empty() const noexcept {
+        return head->next == nullptr;
+    }
+
+    void clear() noexcept {
+        Node* cur = head->next;
+        while (cur) {
+            Node* next_node = cur->next;
+            delete cur;
+            cur = next_node;
+        }
+        head->next = nullptr;
+        s = 0;
+    }
+
+    inline size_t size() const noexcept { return s; }
+
+    // Вставка ПОСЛЕ узла, на который указывает prev
+    iterator insert(iterator prev, const T& value) {
+        Node* prev_node = prev.current;
+        if (!prev_node) return end();
+
+        Node* new_node = new Node{ value, prev_node->next };
+        prev_node->next = new_node;
+        return iterator(new_node);
+    }
+
+    // Удаление узла ПОСЛЕ узла, на который указывает prev
+    iterator erase(iterator prev) {
+        Node* prev_node = prev.current;
+        if (!prev_node || !prev_node->next) return end();
+
+        Node* to_delete = prev_node->next;
+        prev_node->next = to_delete->next;
+        delete to_delete;
+        return iterator(prev_node->next);
+    }
+    void detete_dublicate() { // O(n^2) time , O(1) mem
+        Node* cur = head->next;
+        while(cur) {
+            Node* tmp = cur->next;
+            while(tmp) {
+                if (tmp->data == cur->data){
+                    erase(tmp);
+                }
+                else tmp = tmp->next;
+            }
+            cur = cur->next;
+        }
+    }
 };
