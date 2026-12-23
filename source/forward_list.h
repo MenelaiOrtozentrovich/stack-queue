@@ -1,7 +1,7 @@
 #include <cstddef>
 #include <iterator>
 #include <utility>
-#include <forward_list>
+
 template<class T>
 class forward_list {
     struct Node {
@@ -76,6 +76,7 @@ public:
         init_head();
         Node* cur_other = other.head->next;
         Node* cur_this = head;
+        s = other.s;
         while (cur_other) {
             cur_this->next = new Node{cur_other->data, nullptr};
             cur_this = cur_this->next;
@@ -85,6 +86,7 @@ public:
 
     forward_list& operator=(forward_list other) {
         std::swap(head, other.head);
+        std::swap(s, other.s);
         return *this;
     }
 
@@ -129,8 +131,10 @@ public:
 
         Node* new_node = new Node{ value, prev_node->next };
         prev_node->next = new_node;
+        ++s;
         return iterator(new_node);
     }
+
 
     // Удаление узла ПОСЛЕ узла, на который указывает prev
     iterator erase(iterator prev) {
@@ -140,19 +144,25 @@ public:
         Node* to_delete = prev_node->next;
         prev_node->next = to_delete->next;
         delete to_delete;
+        --s;
         return iterator(prev_node->next);
     }
-    void detete_dublicate() { // O(n^2) time , O(1) mem
+
+    void delete_duplicates() { // O(n^2) time, O(1) mem
         Node* cur = head->next;
-        while(cur) {
-            Node* tmp = cur->next;
-            while(tmp) {
-                if (tmp->data == cur->data){
-                    erase(tmp);
+        while (cur) {
+            Node* prev = cur;
+            while (prev->next) {
+                if (prev->next->data == cur->data) {
+                    // erase_after удалит prev->next и сам сделает --s
+                    erase(iterator(prev));
                 }
-                else tmp = tmp->next;
+                else {
+                    prev = prev->next;
+                }
             }
             cur = cur->next;
         }
     }
+
 };

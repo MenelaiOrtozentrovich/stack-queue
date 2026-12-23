@@ -49,3 +49,33 @@ TEST(ForwardList, CopyAndAssignment) {
     fl3 = fl1;
     EXPECT_EQ(*fl3.begin(), 1);
 }
+
+TEST(ForwardList, DeleteDublicates) {
+    std::vector<int> v = { 4, 2, 4, 5, 2, 1, 5, 4 };
+    forward_list<int> fl;
+    auto it = fl.before_begin();
+    for (int val : v) {
+        it = fl.insert(it, val);
+    }
+    EXPECT_EQ(fl.size(), 8u);
+
+    fl.delete_duplicates();
+
+    std::vector<int> actual(fl.begin(), fl.end());
+    EXPECT_EQ(actual, (std::vector<int>{4, 2, 5, 1}));
+    EXPECT_EQ(fl.size(), 4u);
+
+    // Список без дубликатов не должен измениться
+    std::vector<int> g = { 1, 2, 3, 4, 5 };
+    forward_list<int> fl2;
+    auto it2 = fl2.before_begin();
+    for (int val : g) {
+        it2 = fl2.insert(it2, val);
+    }
+
+    fl2.delete_duplicates();
+    std::vector<int> actual2(fl2.begin(), fl2.end());
+    EXPECT_EQ(actual2, (std::vector<int>{1, 2, 3, 4, 5}));
+    EXPECT_EQ(fl2.size(), 5u);
+}
+

@@ -1,4 +1,3 @@
-#include <list>
 template<class T>
 class list {
     struct Node {
@@ -33,7 +32,7 @@ public:
 
     public:
     //совместимость с std-контейнерами
-        //using iterator_category = std::iterator_tag;/
+        using iterator_category = std::bidirectional_iterator_tag;
         using value_type = T;
         using difference_type = std::ptrdiff_t;
         using pointer = T*;
@@ -50,11 +49,12 @@ public:
             return *this;
         }
 
-        iterator& operator++(int) {
+        iterator operator++(int) {
             iterator tmp = *this;
             ++(*this);
             return tmp;
         }
+
 
         iterator& operator--(){
             if (current) {
